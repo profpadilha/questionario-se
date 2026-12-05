@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questionário Sistemas Embarcados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: colega de bancada — direto, técnico, leve; rápido de responder.
+   IDEA: o questionário é uma placa de circuito: um MCU ligado por trilhas a 11 LEDs, um por pergunta, que acendem conforme você responde.
+   PICTURE: a placa no topo (máscara de solda verde, trilhas de cobre, serigrafia branca); opções como pads, escala como bargraph de LEDs, terminal serial no resumo.
+   COLOUR and TYPE: máscara #0d3b2e, cobre #e3a548, serigrafia #f1f5ef, LED âmbar; IBM Plex Sans + Plex Mono só para serigrafia.
+   LAYOUT: faixa-placa no topo, um módulo (cartão com furos de fixação) por pergunta, barra de navegação fixa. */
+:root{color-scheme:light dark;--mask:#0d3b2e;--mask2:#0a2f25;--cu:#e3a548;--cu2:#b8792a;--silk:#f1f5ef;--led:#ffb347;--bg:light-dark(#e9efeb,#061a14);--card:light-dark(#ffffff,#0c2a21);--ink:light-dark(#0d2a21,#e6efe9);--mute:light-dark(#4f665c,#93ab9f);--line:light-dark(#cbd9d1,#1f4a3c);--chip:light-dark(#f2f6f3,#10352a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+:focus-visible{outline:3px solid var(--led);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.board{background:radial-gradient(120% 90% at 20% 0%,#13513f 0%,var(--mask) 45%,var(--mask2) 100%);color:var(--silk);padding:clamp(20px,4vw,36px) max(5vw,16px) 18px;position:relative;overflow:hidden}
+.board::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.5px);background-size:16px 16px;pointer-events:none}
+.board .in{max-width:760px;margin:0 auto;position:relative}
+.ref{font-size:13px;color:#a9d4c0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.ref span{border:1px solid rgba(241,245,239,.35);padding:1px 8px;border-radius:4px}
+.board h1{font-size:clamp(28px,5vw,44px);margin:12px 0 8px;letter-spacing:-.01em}
+.board p{margin:0;color:#c8dfd4;font-size:15.5px;max-width:58ch}
+.fig{position:relative;height:118px;margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<header class="board"><div class="in">
+  <div class="ref mono"><span>ENG. COMPUTAÇÃO</span><span>SIST. EMBARCADOS</span><span>PROF. ADRIANO S PADILHA</span></div>
+  <h1>Como você quer aprender embarcados?</h1>
+  <p>Leva uns 5 minutos. Cada resposta acende um LED da placa. No final, envie suas respostas para <b style="color:#ffc46b">adriano@sanick.com.br</b>.</p>
+  <div class="fig" aria-hidden="true"><svg id="pcb"></svg></div>
+</div></header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:24px max(4vw,14px) 120px}
+.mod{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,32px);box-shadow:0 1px 0 var(--line),0 14px 34px -22px rgba(6,26,20,.55)}
+.mod::before,.mod::after{content:"";position:absolute;top:12px;width:9px;height:9px;border-radius:50%;border:2px solid var(--cu);background:var(--bg)}
+.mod::before{left:12px}.mod::after{right:12px}
+.sec{font-size:12.5px;font-weight:600;color:var(--cu2);margin-bottom:8px;display:flex;gap:10px;align-items:center}
+:root:not([data-theme=light]) .sec{color:light-dark(var(--cu2),var(--cu))}
+.sec i{font-style:normal;background:var(--mask);color:var(--silk);padding:1px 7px;border-radius:4px}
+.mod h2{font-size:clamp(21px,3.4vw,27px);margin-bottom:6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 18px}
+.note{border:1px dashed var(--cu);background:var(--chip);border-radius:10px;padding:12px 14px;font-size:14.5px;color:var(--ink);margin:0 0 16px}
+.note b{color:var(--cu2)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:50px;padding:11px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);transition:border-color .15s,background .15s,box-shadow .15s}
+.opt:hover{border-color:var(--cu)}
+.pad{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--cu);background:var(--card);position:relative}
+.opt.multi .pad{border-radius:5px}
+.opt[aria-pressed=true]{border-color:var(--cu);background:light-dark(#fff7ea,#1a3a2c);box-shadow:0 0 0 3px light-dark(rgba(227,165,72,.18),rgba(227,165,72,.25))}
+.opt[aria-pressed=true] .pad{background:var(--led);box-shadow:0 0 10px var(--led)}
+.opt b{font-weight:600}.opt em{display:block;font-style:normal;font-size:13.5px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:13px 0;border-top:1px dashed var(--line)}
+.row:first-child{border-top:0}
+.row .lb b{font-weight:600;display:block}.row .lb em{font-style:normal;font-size:13.5px;color:var(--mute)}
+.bg{display:flex;gap:5px}
+.bg button{width:46px;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:var(--chip);color:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600;transition:background .15s}
+.bg button.on{background:var(--led);border-color:var(--cu);color:#3b2400;box-shadow:0 0 9px rgba(255,179,71,.55)}
+.bg.tri button{width:auto;padding:0 12px;font-family:inherit;font-size:14px}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:-6px 0 4px}
+textarea{width:100%;min-height:130px;font-family:inherit;font-size:16px;line-height:1.5;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);resize:vertical}
+textarea:focus{border-color:var(--cu);outline:none;box-shadow:0 0 0 3px rgba(227,165,72,.25)}
+.cap{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.bg button{flex:1;width:auto}}
+</style>
+<main><section class="mod" id="card" aria-live="polite"></section></main>
+
+<style>
+.nav{position:fixed;inset:auto 0 0 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px max(4vw,14px)}
+.nav .in{max-width:760px;margin:0 auto;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.btn{min-height:48px;padding:0 22px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.btn.pri{background:var(--cu);border-color:var(--cu2);color:#2b1a00}
+.btn:disabled{opacity:.4;cursor:default}
+.skip{font-size:13px;color:var(--mute);text-align:center}
+.term{margin-top:16px;background:#04140f;color:#bfe8cf;border-radius:10px;padding:14px 16px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.6;max-height:420px;overflow:auto;border:1px solid #1f4a3c}
+.term .k{color:var(--led)}.term .p{color:#6fbf95}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ok{font-size:14px;color:var(--cu2);font-weight:600;align-self:center}
+</style>
+<nav class="nav"><div class="in">
+  <button class="btn" id="prev">◂ Voltar</button>
+  <span class="skip" id="skip">Todas as perguntas são opcionais</span>
+  <button class="btn pri" id="next">Começar ▸</button>
+</div></nav>
+
+<script>
+{
+const Q=[
+{id:"intro",type:"intro"},
+{id:"carreira",sec:"Sobre você",type:"multi",max:2,t:"Onde você se imagina trabalhando depois de formado?",h:"Escolha até 2.",o:[
+ ["Indústria e automação","Máquinas, linhas de produção, agroindústria"],["Produtos eletrônicos e IoT","Desenvolver dispositivos conectados"],["Software e TI","Sistemas, web, dados"],["Pesquisa ou pós-graduação",""],["Empreender","Ter o próprio produto ou empresa"],["Ainda não sei",""]]},
+{id:"exp",sec:"Sobre você",type:"single",t:"Você já trabalha ou estagia com eletrônica ou embarcados?",o:[["Sim, com embarcados ou eletrônica",""],["Sim, mas em outra área",""],["Não trabalho ou estagio no momento",""]]},
+{id:"base",sec:"Seu ponto de partida",type:"scale",t:"Quanto você se sente seguro hoje em cada tema?",h:"1 = nunca vi · 5 = me viro bem sozinho.",items:[
+ ["C para microcontroladores",""],["ESP32 (Arduino ou ESP-IDF)",""],["Git e GitHub",""],["RTOS / FreeRTOS","Tasks, filas, semáforos"],["VHDL e FPGA",""],["Testes automatizados",""],["Machine learning",""]]},
+{id:"valor",sec:"O que vale mais para você",type:"tri",t:"Quanto valor cada conteúdo tem para a sua formação?",h:"Estes são os conteúdos que a disciplina vai trabalhar.",cols:["Pouco","Médio","Muito"],items:[
+ ["FreeRTOS","Firmware com várias tarefas em tempo real"],["Segurança e atualização OTA","Secure boot, criptografia, update remoto"],["Edge AI / TinyML","Inteligência artificial rodando no microcontrolador"],["TDD e testes de firmware","Escrever o teste antes do código"],["Validação de hardware e software",""],["Lógica programável e VHDL",""],["Ciclo de vida do produto","Do protótipo à produção e manutenção"],["Comunicação sem fio","Wi-Fi, BLE, MQTT seguro"]]},
+{id:"tema",sec:"O projeto do semestre",type:"single",t:"Qual tema de projeto mais te motiva?",h:"Todos usam ESP32, FreeRTOS, OTA, Edge AI e um módulo em VHDL, e se integram a um sistema de software (API, banco de dados ou painel web).",o:[
+ ["Monitor de sala de servidores","Temperatura, energia e acesso ao rack, com alertas num sistema de monitoramento"],["Controle de acesso inteligente","Cartão RFID/NFC com registro numa API e banco de dados"],["Ocupação de salas e ambientes","Contagem de pessoas com IA embarcada e painel web"],["Inventário de patrimônio com BLE","Localizar equipamentos e integrar com o sistema da empresa"],["Medidor inteligente de energia","Consumo por aparelho, API e detecção de anomalias"],["Monitor preditivo de vibração em motores","Detectar falha antes da quebra, aplicação industrial"],["Prefiro propor um tema próprio",""]]},
+{id:"grupo",sec:"O projeto do semestre",type:"single",t:"Como você prefere desenvolver o projeto?",o:[["Individual",""],["Em dupla",""],["Em trio",""],["Em grupo de 4",""]]},
+{id:"teoria",sec:"Forma de trabalhar",type:"multi",max:2,t:"Como você aprende melhor a parte teórica?",h:"Escolha até 2.",o:[
+ ["Vídeo ou leitura curta antes da aula","Aula fica para prática"],["Explicação do professor em aula",""],["Lendo a documentação oficial","ESP-IDF, FreeRTOS, datasheets"],["Direto na prática, com exemplo funcionando",""]]},
+{id:"ativ",sec:"Forma de trabalhar",type:"multi",max:3,t:"Quais atividades mais te ajudariam a aprender?",h:"Escolha até 3.",o:[
+ ["Laboratório do bug","Achar e corrigir um firmware quebrado"],["Exercícios curtos de TDD","Pequenos desafios com teste primeiro"],["Revisão de código entre grupos","Pull requests comentados"],["Ataque e defesa","Um grupo tenta invadir a OTA do outro"],["Conversa com profissionais da indústria",""],["Feira de demonstração dos projetos",""],["Simulador próprio da disciplina","Para praticar em casa, sem precisar da placa"]]},
+{id:"hw",sec:"Forma de trabalhar",type:"single",t:"Você tem uma placa ESP32 própria?",h:"Só para planejar o uso do laboratório e do simulador.",o:[["Sim, uma ESP32-S3",""],["Sim, outro modelo de ESP32",""],["Não tenho",""]]},
+{id:"dif",sec:"Forma de trabalhar",type:"multi",max:2,t:"O que mais atrapalha você em disciplinas práticas?",h:"Escolha até 2.",o:[
+ ["Pouco tempo fora da aula",""],["Acesso ao hardware",""],["Base de programação",""],["Base de eletrônica",""],["Organização do grupo",""],["Encontrar boa documentação",""]]},
+{id:"livre",sec:"Para fechar",type:"text",t:"Se você pudesse pedir uma coisa para esta disciplina, o que seria?",h:"Opcional. Escreva à vontade."}
+];
+const A={};let i=0;const total=Q.length-1;
+const $=id=>document.getElementById(id);
+const card=$('card'),prev=$('prev'),next=$('next'),skip=$('skip'),svg=$('pcb');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const answered=q=>{const a=A[q.id];if(a==null)return false;if(Array.isArray(a))return a.length>0;if(typeof a==='object')return Object.values(a).some(v=>v!==undefined);return typeof a==='string'?a.trim()!=='':true};
+
+function drawPcb(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const small=W<520,cw=small?64:96,ch=small?64:84,cx=4,cy=(H-ch)/2;
+  const n=total,x0=cx+cw+(small?26:46),x1=W-14,step=(x1-x0)/(n-1),ly=small?24:26;
+  let s=`<defs><radialGradient id="glow"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>`;
+  for(let k=0;k<n;k++){
+    const q=Q[k+1],on=answered(q),cur=i===k+1,px=cx+cw,py=cy+10+k*((ch-20)/(n-1)),lx=x0+k*step,mid=x0-14+k*1.2;
+    const col=on?'#e3a548':'#7a6a45';
+    s+=`<path d="M${px} ${py} H${mid} L${lx} ${ly+14} " fill="none" stroke="${col}" stroke-width="${small?1.5:2}" opacity="${on?1:.55}"/>`;
+    s+=`<circle cx="${lx}" cy="${ly+14}" r="3" fill="${col}"/>`;
+    if(on)s+=`<circle cx="${lx}" cy="${ly}" r="${small?12:15}" fill="url(#glow)" opacity=".9"/>`;
+    s+=`<rect x="${lx-(small?5:6)}" y="${ly-(small?4:5)}" width="${small?10:12}" height="${small?8:10}" rx="2" fill="${on?'#ffc46b':'#24493c'}" stroke="${cur?'#f1f5ef':'#5d8a77'}" stroke-width="${cur?2:1}"/>`;
+    if(!small||k%2===0)s+=`<text x="${lx}" y="${ly+36}" fill="#a9d4c0" font-family="IBM Plex Mono,monospace" font-size="${small?10:11}" text-anchor="middle">Q${k+1}</text>`;
+  }
+  for(let p=0;p<6;p++){const yy=cy+8+p*(ch-16)/5;s+=`<rect x="${cx-3}" y="${yy-2}" width="5" height="4" fill="#c9cfcc"/>`}
+  s+=`<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="5" fill="#16211d" stroke="#3b4a44"/>`;
+  s+=`<circle cx="${cx+10}" cy="${cy+10}" r="3" fill="#2c3934"/>`;
+  s+=`<text x="${cx+cw/2}" y="${cy+ch/2-2}" fill="#d9e3de" font-family="IBM Plex Mono,monospace" font-size="${small?11:13}" font-weight="600" text-anchor="middle">MCU</text>`;
+  s+=`<text x="${cx+cw/2}" y="${cy+ch/2+14}" fill="#8aa197" font-family="IBM Plex Mono,monospace" font-size="${small?9:10}" text-anchor="middle">${Object.keys(Q).filter((_,k)=>k>0&&answered(Q[k])).length}/${n}</text>`;
+  svg.innerHTML=s;
+}
+const ro=new ResizeObserver(drawPcb);ro.observe(svg);
+
+function render(){
+  const q=Q[i];
+  prev.disabled=i===0;
+  next.textContent=i===0?'Começar ▸':i===total?'Ver resumo ▸':'Próxima ▸';
+  skip.textContent=i===0?'':'Pergunta '+i+' de '+total+' · opcional';
+  drawPcb();
+  if(q.type==='intro'){
+    card.innerHTML=`<div class="sec mono"><i>BOOT</i>Antes de começar</div><h2>Sua opinião ajuda a montar o semestre</h2>
+    <p class="hint" style="margin-top:8px">A disciplina vai seguir um projeto de produto ao longo do semestre, passando por FreeRTOS, segurança e OTA, testes, validação, lógica programável e IA embarcada. Queremos saber o que tem mais valor para você e como prefere trabalhar.</p>
+    <p class="note"><b>Importante:</b> este questionário não muda os requisitos do Plano de Ensino nem as regras institucionais. Ementa, unidades de ensino, critérios de avaliação e frequência seguem as normas da instituição.</p>
+    <p class="hint">Responda tocando nas opções. Não há resposta certa, e você pode voltar quando quiser. No final, um botão envia as respostas por e-mail para <b>adriano@sanick.com.br</b>.</p>`;
+    return;
+  }
+  let h=`<div class="sec mono"><i>Q${i}</i>${esc(q.sec)}</div><h2>${esc(q.t)}</h2>${q.h?`<p class="hint">${esc(q.h)}</p>`:'<div style="height:12px"></div>'}`;
+  if(q.type==='single'||q.type==='multi'){
+    const cur=A[q.id]||(q.type==='multi'?[]:null);
+    h+=`<div class="opts" role="group">`+q.o.map((o,k)=>{const on=q.type==='multi'?cur.includes(k):cur===k;
+      return `<button class="opt ${q.type}" data-k="${k}" aria-pressed="${on}"><span class="pad"></span><span><b>${esc(o[0])}</b>${o[1]?`<em>${esc(o[1])}</em>`:''}</span></button>`}).join('')+`</div>`;
+    if(q.type==='multi')h+=`<div class="cap mono">${cur.length}/${q.max} selecionadas</div>`;
+  }else if(q.type==='scale'||q.type==='tri'){
+    const cur=A[q.id]||{};const labels=q.type==='scale'?['1','2','3','4','5']:q.cols;
+    h+=`<div>`+q.items.map((it,r)=>`<div class="row"><div class="lb"><b>${esc(it[0])}</b>${it[1]?`<em>${esc(it[1])}</em>`:''}</div>
+      <div class="bg ${q.type==='tri'?'tri':''}" role="group" aria-label="${esc(it[0])}">${labels.map((l,c)=>{
+        const lit=cur[r]!==undefined&&(q.type==='scale'?c<=cur[r]:c===cur[r]);
+        return `<button data-r="${r}" data-c="${c}" class="${lit?'on':''}" aria-pressed="${cur[r]===c}">${esc(l)}</button>`}).join('')}</div></div>`).join('')+`</div>`;
+  }else if(q.type==='text'){
+    h+=`<textarea id="txt" aria-label="Sua resposta" placeholder="Ex.: mais tempo de laboratório, um projeto ligado à minha área…">${esc(A[q.id]||'')}</textarea>`;
+  }
+  card.innerHTML=h;
+  const t=$('txt');if(t)t.addEventListener('input',()=>{A[q.id]=t.value;drawPcb()});
+}
+
+card.addEventListener('click',e=>{
+  const q=Q[i];const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k!==undefined){
+    const k=+b.dataset.k;
+    if(q.type==='single')A[q.id]=A[q.id]===k?null:k;
+    else{const cur=A[q.id]||[];const p=cur.indexOf(k);if(p>=0)cur.splice(p,1);else{if(cur.length>=q.max)cur.shift();cur.push(k)}A[q.id]=cur}
+  }else if(b.dataset.r!==undefined){
+    const cur=A[q.id]||{};const r=+b.dataset.r,c=+b.dataset.c;cur[r]=cur[r]===c?undefined:c;A[q.id]=cur;
+  }else return;
+  const y=window.scrollY;render();window.scrollTo(0,y);
+  const again=card.querySelector(`button[data-k="${b.dataset.k}"],button[data-r="${b.dataset.r}"][data-c="${b.dataset.c}"]`);if(again)again.focus({preventScroll:true});
+});
+
+function summary(){
+  return Q.slice(1).map(q=>{
+    const a=A[q.id];let v='—';
+    if(q.type==='single'&&a!=null)v=q.o[a][0];
+    if(q.type==='multi'&&a&&a.length)v=a.map(k=>q.o[k][0]).join('; ');
+    if((q.type==='scale'||q.type==='tri')&&a){const lab=q.type==='scale'?['1','2','3','4','5']:q.cols;
+      const parts=q.items.map((it,r)=>a[r]!==undefined?it[0]+': '+lab[a[r]]:null).filter(Boolean);if(parts.length)v=parts.join('; ')}
+    if(q.type==='text'&&a&&a.trim())v=a.trim();
+    return [q.id,q.t,v];
+  });
+}
+function finish(){
+  drawPcb();
+  const s=summary();
+  card.innerHTML=`<div class="sec mono"><i>DONE</i>Obrigado!</div><h2>Suas respostas estão prontas</h2>
+  <p class="hint" style="margin-top:8px">Confira no monitor abaixo. Se quiser mudar algo, use Voltar.</p><p class="note"><b>Para enviar:</b> toque em <b>Enviar por e-mail</b>, que abre seu e-mail já preenchido. Se não abrir, toque em <b>Copiar respostas</b> e cole num e-mail para <b>adriano@sanick.com.br</b>.</p>
+  <div class="term" role="log"><div class="p">$ monitor --questionario</div>${s.map(([id,t,v],k)=>`<div><span class="k">Q${k+1}</span> ${esc(t)}<br><span class="p">&gt;</span> ${esc(v)}</div>`).join('<br>')}<div class="p">— fim da transmissão —</div></div>
+  <div class="acts"><a class="btn pri" id="mail" style="display:inline-flex;align-items:center;text-decoration:none" href="#">Enviar por e-mail</a><button class="btn" id="copy">Copiar respostas</button><span class="ok" id="ok" role="status"></span></div>`;
+  const txt=s.map(([id,t,v])=>t+'\n'+v).join('\n\n');
+  $('mail').href='mailto:adriano@sanick.com.br?subject='+encodeURIComponent('Questionário Sistemas Embarcados')+'&body='+encodeURIComponent(txt);
+  $('copy').addEventListener('click',async()=>{
+    const ok=$('ok');
+    try{await navigator.clipboard.writeText(txt);ok.textContent='Copiado'}catch(err){ok.textContent='Não foi possível copiar neste navegador'}
+  });
+  next.disabled=true;skip.textContent='Concluído';
+}
+next.addEventListener('click',()=>{if(i===total){i=total+1;finish();return}i++;render();window.scrollTo({top:0,behavior:'smooth'})});
+prev.addEventListener('click',()=>{if(i>total){i=total;next.disabled=false}else if(i>0)i--;render();window.scrollTo({top:0,behavior:'smooth'})});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight'&&!next.disabled)next.click();if(e.key==='ArrowLeft'&&!prev.disabled)prev.click()});
+render();
+}
+</script>
+</body>
+</html>
